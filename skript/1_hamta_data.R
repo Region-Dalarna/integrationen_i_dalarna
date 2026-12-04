@@ -15,7 +15,7 @@ p_load(tidyverse,
        glue)
 
 # Skall data uppdateras? Annars läses data in från en sparad global environment-fil.
-uppdatera_data = FALSE
+uppdatera_data = TRUE
 
 if(uppdatera_data == TRUE){
 
@@ -760,6 +760,8 @@ if(uppdatera_data == TRUE){
   huv_inkomst_ar <- unique(huv_ink_df$år)
   huv_inkomst_manad <- unique(huv_ink_df$månad)
 
+  huv_ink_alder <- unique(huv_ink_df$ålder)
+
   saknar_ersattning_inrikes_andel <- gsub("\\.",",",round(huv_ink_df %>% filter(födelseregion == "inrikes född", kön == "totalt",`huvudsaklig inkomstkälla` == "Saknar ersättningar") %>% .$andel,0))
   saknar_ersattning_utrikes_andel <- gsub("\\.",",",round(huv_ink_df %>% filter(födelseregion == "utrikes född", kön == "totalt",`huvudsaklig inkomstkälla` == "Saknar ersättningar") %>% .$andel,0))
 
@@ -777,6 +779,8 @@ if(uppdatera_data == TRUE){
 
   ek_stod_manad_ar_forsta <- first(ekonomiskt_stod_df$månad_år)
   ek_stod_manad_ar_sista <- last(ekonomiskt_stod_df$månad_år)
+
+  ek_stod_alder <- unique(ekonomiskt_stod_df$ålder)
 
   ek_stod_skillnad_forsta <- plyr::round_any(ekonomiskt_stod_df %>% filter(månad_år==first(månad_år)) %>% filter(födelseregion=="utrikes född") %>% .$antal - ekonomiskt_stod_df %>% filter(månad_år==first(månad_år)) %>% filter(födelseregion=="inrikes född") %>% .$antal,10)
   ek_stod_skillnad_senaste <- plyr::round_any(ekonomiskt_stod_df %>% filter(månad_år==last(månad_år)) %>% filter(födelseregion=="utrikes född") %>% .$antal - ekonomiskt_stod_df %>% filter(månad_år==last(månad_år)) %>% filter(födelseregion=="inrikes född") %>% .$antal,10)
@@ -948,7 +952,7 @@ if(uppdatera_data == TRUE){
   flytt_senaste_utrikes <- abs(flytt_bakgrund_df %>% filter(region == "Dalarna",år == max(år),födelseregion == "utrikes född") %>% .$Inrikes_flyttnetto)
 
   # Utflytt sedan 2017. Notera att det är i absoluta tal
-  utflytt_utrikes_sedan_2017 <- format(abs(sum(flytt_bakgrund_df %>% filter(region == "Dalarna",år>2016,födelseregion == "utrikes född") %>% .$Inrikes_flyttnetto)),big.mark = " ")
+  utflytt_utrikes_sedan_2017 <- format(plyr::round_any(abs(sum(flytt_bakgrund_df %>% filter(region == "Dalarna",år>2016,födelseregion == "utrikes född") %>% .$Inrikes_flyttnetto)),100),big.mark = " ")
   flytt_inrikes_sedan_2017 <- format(sum(flytt_bakgrund_df %>% filter(region == "Dalarna",år>2016,födelseregion == "född i Sverige") %>% .$Inrikes_flyttnetto),big.mark = " ")
 
 
